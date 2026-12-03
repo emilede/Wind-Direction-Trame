@@ -13,6 +13,7 @@ import time
 import math
 import atexit
 import resource
+import threading
 import numpy as np
 from aiohttp import web
 from trame.app import get_server
@@ -24,7 +25,9 @@ _app_start = time.perf_counter()
 _t_imports = time.perf_counter()
 print(f"BENCHMARK: Imports: {(_t_imports - _app_start)*1000:.1f}ms")
 
-CACHE_BUST = int(time.time())
+# Static cache key so the browser actually caches tiles between reloads.
+# Bump this manually only when tile contents change on disk.
+CACHE_BUST = "v1"
 
 server = get_server(client_type="vue3")
 state = server.state
@@ -42,15 +45,28 @@ WIND_FIELD_OUT = 'www/wind_field.json'
 
 os.makedirs('www', exist_ok=True)
 
-if os.path.exists(LOOKUP_CACHE) and os.path.exists(WIND_FIELD_OUT):
+lookup_grid = {}
+_lookup_ready = threading.Event()
+
+
+def _load_lookup_async():
+    global lookup_grid
     with open(LOOKUP_CACHE) as f:
         raw = json.load(f)
     lookup_grid = {tuple(float(x) for x in k.split(',')): v for k, v in raw.items()}
+    _lookup_ready.set()
+    print(f"BENCHMARK: Lookup cache loaded (async): {(time.perf_counter() - _app_start)*1000:.1f}ms")
+
+
+if os.path.exists(LOOKUP_CACHE) and os.path.exists(WIND_FIELD_OUT):
+    # Defer the 6.5 MB JSON parse to a background thread so the server can start
+    # serving tiles and the particle script immediately. Tooltips become live
+    # once _lookup_ready is set (~20s later); until then lookup_wind returns None.
+    threading.Thread(target=_load_lookup_async, daemon=True).start()
 else:
     with open('data/wind_data.json') as f:
         wind_data = json.load(f)
 
-    lookup_grid = {}
     field_u = {}
     field_v = {}
 
@@ -89,6 +105,7 @@ else:
         f.write(wind_field_json)
 
     del wind_data, field_u, field_v, u_arr, v_arr, wind_field_json
+    _lookup_ready.set()
 
 _t_data = time.perf_counter()
 print(f"BENCHMARK: Data loaded: {(_t_data - _app_start)*1000:.1f}ms")
@@ -134,9 +151,8 @@ def print_view(label="VIEW"):
     print(f"  center = {state.center}  # [lat, lon]")
 
 
-@state.change("zoom", "center")
-def _on_view_change(**kwargs):
-    print_view("LIVE")
+# Per-change LIVE printing removed — stdout on every pan/zoom stalls the event
+# loop. The final view still gets dumped on exit via _print_final_view.
 
 
 @atexit.register
