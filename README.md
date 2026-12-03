@@ -4,7 +4,7 @@ Interactive global wind visualization built with [Trame](https://kitware.github.
 [VTK](https://vtk.org/), developed as part of a thesis comparing ways of rendering animated
 wind-particle fields in Trame / VTK applications.
 
-![Screenshot](docs/screenshot.png)
+![Global wind speed with a North Atlantic storm](docs/images/hero_global.jpg)
 
 The project renders GFS 10 m wind data as a colored wind-speed map with 1500 animated
 particles, and implements the **same visualization in four different ways** so their
@@ -18,6 +18,10 @@ performance and trade-offs can be compared.
 | 2 | [`apps/02_trame_native_particles`](apps/02_trame_native_particles) | Trame + Leaflet; particle JS loaded as a Trame module (`server.enable_module`) and controlled through Trame state | [`trame-native-particles`](../../tree/trame-native-particles) |
 | 3 | [`apps/03_trame_vtk_remote`](apps/03_trame_vtk_remote) | Trame + VTK only: no JavaScript, no Leaflet. Particles simulated in NumPy, rendered as VTK polydata, streamed with `VtkRemoteView` | [`trame-vtk-particles`](../../tree/trame-vtk-particles) |
 | 4 | [`apps/04_vtk_desktop`](apps/04_vtk_desktop) | Plain VTK desktop window, no web server: the native performance baseline | [`vtk-standalone-benchmark`](../../tree/vtk-standalone-benchmark) |
+
+| Leaflet + JavaScript particles (apps 1–2) | Trame + VTK remote rendering (app 3) | Standalone VTK (app 4) |
+|:---:|:---:|:---:|
+| ![Leaflet + JS](docs/images/app_leaflet_js.jpg) | ![Trame + VTK](docs/images/app_trame_vtk.jpg) | ![VTK desktop](docs/images/app_vtk_desktop.jpg) |
 
 All four use the same data, the same color scale (0–35 m/s), and the same particle count
 (1500), so their benchmark numbers can be compared directly.
