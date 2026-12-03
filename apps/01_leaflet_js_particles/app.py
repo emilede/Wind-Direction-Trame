@@ -12,6 +12,12 @@ from trame.app import get_server
 from trame.ui.vuetify3 import SinglePageLayout
 from trame.widgets import vuetify3 as v3, leaflet3 as leaflet, html as html_widgets
 
+
+# Paths such as data/ are relative to the repository root; resolve them from
+# there so the script works no matter which directory it is launched from.
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(os.path.abspath(os.path.join(APP_DIR, "..", "..")))
+
 CACHE_BUST = int(time.time())
 
 server = get_server(client_type="vue3")

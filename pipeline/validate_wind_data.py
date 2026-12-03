@@ -3,8 +3,15 @@
 Validate wind_data.json has sufficient data points and correct structure.
 """
 
+import os
 import json
 import sys
+
+# Paths such as data/ are relative to the repository root; resolve them from
+# there so the script works no matter which directory it is launched from.
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(os.path.abspath(os.path.join(APP_DIR, "..")))
+
 
 def main():
     filename = 'data/wind_data.json'

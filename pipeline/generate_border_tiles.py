@@ -10,6 +10,12 @@ import mercantile
 from PIL import Image, ImageDraw
 import math
 
+# Paths such as data/ are relative to the repository root; resolve them from
+# there so the script works no matter which directory it is launched from.
+APP_DIR = os.path.dirname(os.path.abspath(__file__))
+os.chdir(os.path.abspath(os.path.join(APP_DIR, "..")))
+
+
 # ============ CONFIG ============
 TILE_SIZE = 256       # Match wind tiles
 MIN_ZOOM = 2

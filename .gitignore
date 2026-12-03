@@ -213,3 +213,12 @@ scripts/create_png.txt
 gfs_wind.grib2
 gfs_wind.grib2.5b7b6.idx
 scripts/json_to_npz.py
+# === Project ===
+# Generated data (rebuild with pipeline/, see README)
+data/
+apps/*/www/wind_field.json
+gfs_wind.grib2
+*.idx
+# Local tooling / OS
+.claude/
+.DS_Store
