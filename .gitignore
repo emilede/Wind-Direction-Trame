@@ -216,7 +216,6 @@ scripts/json_to_npz.py
 # === Project ===
 # Generated data (rebuild with pipeline/, see README)
 data/
-apps/*/www/wind_field.json
 gfs_wind.grib2
 *.idx
 # Local tooling / OS
