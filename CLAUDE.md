@@ -9,27 +9,29 @@ tell me that, and don't write any code unless I confirm that you can.
 ## Quick Reference
 
 ```bash
-# Install dependencies
 pip install -r requirements.txt
 
-# Run the app
-python main.py
+# Data pipeline (needs gfs_wind.grib2 in repo root)
+python pipeline/convert_grib.py           # GRIB2 → data/wind_grid.npz + data/wind_data.json
+python pipeline/generate_wind_tiles.py    # → data/tiles (zoom 3-5)
+python pipeline/download_borders.py       # → data/geojson
+python pipeline/generate_border_tiles.py  # → data/border_tiles
 
-# Data pipeline (from GRIB2 source)
-python scripts/convert.py              # GRIB2 → JSON + NPZ
-python scripts/generate_tiles_vtk.py   # NPZ → tile pyramid (zoom 3-5)
-python scripts/generate_border_tiles.py # GeoJSON → border tile overlays
+# Apps (the four implementations compared in the thesis)
+python apps/01_leaflet_js_particles/app.py
+python apps/02_trame_native_particles/app.py
+python apps/03_trame_vtk_remote/app.py
+python apps/04_vtk_desktop/vtk_benchmark.py
 ```
 
 ## Project Structure
 
-- `main.py` — Main Trame app: tile server, Leaflet map, particle animation, tooltips
-- `scripts/` — Data processing pipeline (convert, tile generation, borders)
-- `data/tiles/{z}/{x}/{y}.png` — Pre-rendered wind speed tiles (zoom 3-5)
-- `data/border_tiles/` — Country boundary overlay tiles
-- `data/wind_grid.npz` — Full resolution grid (0.0625°) for tile rendering
-- `data/wind_data.json` — Subsampled grid (0.5°) for tooltip lookups
-- `www/map.html` — Standalone Leaflet map reference
+- `apps/` — one folder per implementation; each script chdirs to the repo root so `data/` paths resolve
+- `experiments/` — earlier prototypes (python particles over websocket, VTK offscreen streaming, plain Leaflet)
+- `pipeline/` — data processing (GRIB2 → grids → tiles)
+- `data/` — generated, gitignored (tiles, border_tiles, wind_grid.npz, wind_data.json, caches)
+- Branches `trame-native-particles`, `trame-vtk-particles`, `vtk-standalone-benchmark` are cited
+  by name in the thesis: never rename/delete them. Tags `thesis/<branch>` mark their cited state.
 
 ## Tech Stack
 
